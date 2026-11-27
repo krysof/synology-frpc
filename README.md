@@ -74,7 +74,7 @@ You can also edit the raw config file at:
 
 ## Build from Source
 
-Requirements: Go 1.25.7+, Python 3.8+, Git for publishing. No Node build step.
+Requirements: Go 1.25.7+, Python 3.8+, Git 2.28+ for publishing. No Node build step.
 
 ```bash
 python build.py --local-only

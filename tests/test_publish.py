@@ -1,5 +1,7 @@
 """Exercise a real push to a disposable local bare repository, never GitHub."""
 from pathlib import Path
+from contextlib import redirect_stdout
+from io import StringIO
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
@@ -27,6 +29,7 @@ class Publishing(unittest.TestCase):
                 run('config',key,value)
             for name in ['build.sh','spk/source/ui/manager.cgi']:
                 f=root/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text('#!/bin/sh\n','ascii')
+                f.chmod(0o755)  # Match actual checkout permissions when core.fileMode=true.
             run('add','--','build.sh','spk/source/ui/manager.cgi')
             run('commit','-qm','baseline')
             run('remote','add','origin',str(base/'remote.git'))
@@ -38,12 +41,13 @@ class Publishing(unittest.TestCase):
                     snap=base/'snapshot';snap.mkdir()
                     original,tree=pub.snapshot(snap)
                     self.assertEqual((snap/'README.md').read_text(),'demo')
-                    with patch.object(pub,'push_pending',side_effect=RuntimeError('offline')):
+                    with redirect_stdout(StringIO()), patch.object(pub,'push_pending',side_effect=RuntimeError('offline')):
                         with self.assertRaises(RuntimeError):pub.finish(original,tree,'v20260101.1')
                     self.assertEqual(pub.remote_tip(),original)
                     head=run('rev-parse','HEAD').decode().strip()
                     self.assertNotEqual(head,original)
-                    pub.push_pending()
+                    with redirect_stdout(StringIO()):
+                        pub.push_pending()
                     self.assertEqual(pub.remote_tip(),head)
                     # Even explicitly staged secrets must not get published.
                     (root/'README.md').write_text('-----BEGIN '+'PRIVATE KEY-----','ascii')
