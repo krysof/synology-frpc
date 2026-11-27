@@ -1,0 +1,12 @@
+{
+  ".url": {
+    "com.frpc.app": {
+      "title": "frpc",
+      "desc": "FRPC Manager",
+      "icon": "images/frpc-{0}.png",
+      "type": "url",
+      "url": "/webman/3rdparty/frpc/manager.cgi",
+      "allUsers": false
+    }
+  }
+}

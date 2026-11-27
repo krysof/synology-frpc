@@ -1,0 +1,4 @@
+#!/bin/sh
+# Config is in /var/packages/frpc/etc/ which persists across upgrades
+# No backup needed
+exit 0

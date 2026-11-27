@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"bundle":"esbuild edit-toml.js --bundle --minify --platform=browser --format=iife --global-name=FrpcToml --outfile=../frpc-manager/web/toml-editor.js"},"devDependencies":{"toml-eslint-parser":"0.10.0","esbuild":"0.25.12"}}

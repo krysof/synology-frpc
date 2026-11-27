@@ -1,0 +1,4 @@
+#!/bin/sh
+# Never copy credentials into a guessed user's home.
+exec "$(dirname "$0")/start-stop-status" stop
+

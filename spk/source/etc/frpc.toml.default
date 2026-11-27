@@ -1,0 +1,14 @@
+# frpc configuration - managed by frpc-manager
+serverAddr = "your-server.com"
+serverPort = 7000
+loginFailExit = true
+
+[auth]
+token = "your-auth-token"
+
+[transport.tls]
+enable = true
+
+[log]
+level = "info"
+maxDays = 3

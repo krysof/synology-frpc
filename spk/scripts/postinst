@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+umask 077
+etc=/var/packages/frpc/etc
+mkdir -p "$etc/.manager"
+chmod 700 "$etc/.manager"
+if [ ! -f "$etc/frpc.toml" ]; then
+    touch "$etc/stopped"
+    cp /var/packages/frpc/target/etc/frpc.toml.default "$etc/frpc.toml"
+fi
+chmod 600 "$etc/frpc.toml"
+

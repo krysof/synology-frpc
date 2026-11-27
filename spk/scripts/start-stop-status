@@ -1,0 +1,33 @@
+#!/bin/sh
+set -eu
+umask 077
+root=/var/packages/frpc
+bin="$root/target/bin/frpc-manager"
+state="$root/etc/.manager"
+pidfile="$state/manager.pid"
+owned() {
+    [ -f "$pidfile" ] || return 1
+    read -r pid < "$pidfile" || return 1
+    case "$pid" in ''|*[!0-9]*|0|1) return 1;; esac
+    [ "$(readlink "/proc/$pid/exe" 2>/dev/null)" = "$(readlink -f "$bin")" ]
+}
+case "$1" in
+start)
+    mkdir -p "$state"
+    chmod 700 "$state"
+    owned && exit 0
+    # Keep startup diagnostics bounded; FRPC output has its own ring buffer.
+    nohup "$bin" </dev/null >"$state/manager.log" 2>&1 &
+    echo "$!" > "$pidfile"
+    for n in 1 2 3 4 5; do sleep 1; owned || exit 1; [ ! -S "$state/manager.sock" ] || exit 0; done
+    exit 1;;
+stop)
+    if owned; then
+        kill "$pid" || exit 1
+        n=0
+        while owned; do n=$((n+1)); [ "$n" -lt 45 ] || exit 1; sleep 1; done
+    fi
+    rm -f "$pidfile";;
+status) owned;;
+*) exit 1;;
+esac
